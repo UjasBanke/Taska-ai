@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meal Planner 🍽</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-orange-50 to-yellow-50 min-h-screen p-8">
+    <div class="max-w-2xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+            <h1 class="text-4xl font-bold text-orange-600 mb-2 text-center">🍽 Meal Planner</h1>
+            <p class="text-gray-600 text-center">Get personalized meal suggestions</p>
+        </div>
+
+        <!-- Input Card -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+            <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-2">Diet Type</label>
+                <select id="dietType" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+                    <option value="vegetarian">🥗 Vegetarian</option>
+                    <option value="non-vegetarian">🍗 Non-Vegetarian</option>
+                    <option value="vegan">🌱 Vegan</option>
+                    <option value="high-protein">💪 High Protein</option>
+                </select>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-2">Target Calories (Optional)</label>
+                <input type="number" id="calories" placeholder="e.g., 2000" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 focus:border-transparent">
+            </div>
+
+            <button onclick="generatePlan()" class="w-full bg-gradient-to-r from-orange-500 to-yellow-500 hover:from-orange-600 hover:to-yellow-600 text-white py-4 rounded-lg font-bold text-lg shadow-lg transition-all transform hover:scale-105">
+                Generate Meal Plan ✨
+            </button>
+        </div>
+
+        <!-- Output Card -->
+        <div id="outputCard" class="bg-white rounded-2xl shadow-xl p-8 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Your Meal Plan</h2>
+            
+            <div id="mealPlan" class="space-y-6 mb-6"></div>
+
+            <div class="flex gap-3">
+                <button onclick="generatePlan()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 rounded-lg font-semibold transition-all">
+                    🔄 Regenerate
+                </button>
+                <button onclick="copyPlan()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-semibold transition-all">
+                    📋 Copy Plan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const mealPlans = {
+            vegetarian: {
+                breakfast: ['Oats with fruits and nuts', 'Whole wheat toast with avocado', 'Greek yogurt parfait with berries', 'Veggie scrambled eggs with toast'],
+                lunch: ['Brown rice with paneer curry', 'Quinoa salad with chickpeas', 'Vegetable biryani with raita', 'Lentil soup with whole grain bread'],
+                dinner: ['Dal with roti and vegetables', 'Palak paneer with brown rice', 'Mixed vegetable curry with quinoa', 'Stuffed bell peppers with cheese']
+            },
+            'non-vegetarian': {
+                breakfast: ['Egg white omelette with vegetables', 'Chicken sausage with whole wheat toast', 'Scrambled eggs with smoked salmon', 'Protein pancakes with berries'],
+                lunch: ['Grilled chicken with brown rice', 'Fish curry with vegetables', 'Turkey wrap with salad', 'Chicken breast with quinoa'],
+                dinner: ['Grilled fish with roasted vegetables', 'Chicken tikka with roti', 'Lean beef stir-fry with brown rice', 'Baked salmon with sweet potato']
+            },
+            vegan: {
+                breakfast: ['Smoothie bowl with plant-based protein', 'Overnight oats with almond milk', 'Avocado toast on whole grain bread', 'Chia pudding with fruits'],
+                lunch: ['Buddha bowl with quinoa and tofu', 'Lentil and vegetable soup', 'Chickpea curry with brown rice', 'Vegan burrito bowl'],
+                dinner: ['Tofu stir-fry with vegetables', 'Vegan dal with roti', 'Stuffed sweet potatoes', 'Vegetable pasta with cashew cream']
+            },
+            'high-protein': {
+                breakfast: ['Protein shake with banana', 'Egg white omelette with chicken', 'Greek yogurt with protein granola', 'Scrambled eggs with turkey'],
+                lunch: ['Grilled chicken breast with quinoa', 'Tuna salad with avocado', 'Lean beef with sweet potato', 'Salmon with brown rice'],
+                dinner: ['Grilled fish with vegetables', 'Chicken tikka with cottage cheese', 'Turkey meatballs with zucchini noodles', 'Shrimp stir-fry with broccoli']
+            }
+        };
+
+        function generatePlan() {
+            const dietType = document.getElementById('dietType').value;
+            const calories = document.getElementById('calories').value;
+            const meals = mealPlans[dietType];
+
+            // Random selection
+            const breakfast = meals.breakfast[Math.floor(Math.random() * meals.breakfast.length)];
+            const lunch = meals.lunch[Math.floor(Math.random() * meals.lunch.length)];
+            const dinner = meals.dinner[Math.floor(Math.random() * meals.dinner.length)];
+
+            const calorieNote = calories ? `<p class="text-sm text-gray-600 mb-4">Target: ${calories} calories/day</p>` : '';
+
+            document.getElementById('mealPlan').innerHTML = `
+                ${calorieNote}
+                <div class="bg-gradient-to-r from-yellow-50 to-orange-50 p-4 rounded-lg border-l-4 border-orange-400">
+                    <h3 class="font-bold text-lg text-orange-700 mb-2">🌅 Breakfast</h3>
+                    <p class="text-gray-700">• ${breakfast}</p>
+                </div>
+                <div class="bg-gradient-to-r from-blue-50 to-cyan-50 p-4 rounded-lg border-l-4 border-blue-400">
+                    <h3 class="font-bold text-lg text-blue-700 mb-2">☀️ Lunch</h3>
+                    <p class="text-gray-700">• ${lunch}</p>
+                </div>
+                <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-lg border-l-4 border-purple-400">
+                    <h3 class="font-bold text-lg text-purple-700 mb-2">🌙 Dinner</h3>
+                    <p class="text-gray-700">• ${dinner}</p>
+                </div>
+            `;
+
+            document.getElementById('outputCard').classList.remove('hidden');
+            document.getElementById('outputCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyPlan() {
+            const mealPlan = document.getElementById('mealPlan').innerText;
+            navigator.clipboard.writeText(mealPlan).then(() => {
+                const btn = event.target;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '✅ Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

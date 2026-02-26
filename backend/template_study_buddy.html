@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Buddy 📚</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen p-8">
+    <div class="max-w-3xl mx-auto">
+        <!-- Header -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+            <h1 class="text-4xl font-bold text-blue-600 mb-2 text-center">📚 Study Buddy</h1>
+            <p class="text-gray-600 text-center">Learn smarter with AI-powered explanations & quizzes</p>
+        </div>
+
+        <!-- Input Card -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+            <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-2">Topic</label>
+                <input type="text" id="topic" placeholder="e.g., Photosynthesis, Quadratic Equations..." class="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-700 font-semibold mb-2">Difficulty Level</label>
+                <select id="difficulty" class="w-full bg-gray-50 border border-gray-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="easy">🟢 Easy</option>
+                    <option value="medium">🟡 Medium</option>
+                    <option value="hard">🔴 Hard</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="explainTopic()" class="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white py-4 rounded-lg font-bold shadow-lg transition-all transform hover:scale-105">
+                    💡 Explain Topic
+                </button>
+                <button onclick="generateQuiz()" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white py-4 rounded-lg font-bold shadow-lg transition-all transform hover:scale-105">
+                    📝 Generate Quiz
+                </button>
+            </div>
+        </div>
+
+        <!-- Explanation Card -->
+        <div id="explanationCard" class="bg-white rounded-2xl shadow-xl p-8 mb-6 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">💡 Explanation</h2>
+            <div id="explanationContent" class="text-gray-700 leading-relaxed"></div>
+        </div>
+
+        <!-- Quiz Card -->
+        <div id="quizCard" class="bg-white rounded-2xl shadow-xl p-8 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">📝 Quiz Time!</h2>
+                <div class="text-lg font-semibold text-blue-600">⏱ 60 sec</div>
+            </div>
+            
+            <div id="quizContent" class="space-y-6 mb-6"></div>
+
+            <button onclick="submitQuiz()" class="w-full bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white py-4 rounded-lg font-bold shadow-lg transition-all">
+                ✅ Submit Quiz
+            </button>
+
+            <div id="results" class="mt-6 hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        const topicData = {
+            photosynthesis: {
+                explanation: "Photosynthesis is the process by which plants convert light energy into chemical energy. Plants use sunlight, water, and carbon dioxide to produce glucose and oxygen. This occurs in chloroplasts containing chlorophyll. The process has two stages: light-dependent reactions and the Calvin cycle. It's essential for life on Earth as it produces oxygen and food.",
+                quiz: [
+                    {
+                        q: "What do plants need for photosynthesis?",
+                        options: ["Sunlight, water, CO2", "Only water", "Only sunlight", "Oxygen and sugar"],
+                        correct: 0
+                    },
+                    {
+                        q: "Where does photosynthesis occur?",
+                        options: ["Roots", "Stems", "Chloroplasts", "Flowers"],
+                        correct: 2
+                    },
+                    {
+                        q: "What gas is released during photosynthesis?",
+                        options: ["Carbon dioxide", "Nitrogen", "Oxygen", "Hydrogen"],
+                        correct: 2
+                    }
+                ]
+            },
+            default: {
+                explanation: "This topic covers fundamental concepts that are important to understand. Key points include the main principles, practical applications, and real-world examples. Understanding these basics will help you grasp more advanced concepts later. Take time to review the material and practice with problems.",
+                quiz: [
+                    {
+                        q: "What is the main concept of this topic?",
+                        options: ["Understanding fundamentals", "Memorizing formulas", "Copying notes", "Guessing answers"],
+                        correct: 0
+                    },
+                    {
+                        q: "Why is this topic important?",
+                        options: ["It's not important", "Builds foundation", "Just for exams", "No reason"],
+                        correct: 1
+                    },
+                    {
+                        q: "How should you approach learning?",
+                        options: ["Cram before exam", "Practice regularly", "Skip difficult parts", "Rely on luck"],
+                        correct: 1
+                    }
+                ]
+            }
+        };
+
+        let currentQuiz = [];
+
+        function explainTopic() {
+            const topic = document.getElementById('topic').value.trim().toLowerCase();
+            
+            if (!topic) {
+                alert('Please enter a topic!');
+                return;
+            }
+
+            const data = topicData[topic] || topicData.default;
+            
+            document.getElementById('explanationContent').innerHTML = `
+                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded">
+                    <p class="text-gray-800 leading-relaxed">${data.explanation}</p>
+                </div>
+            `;
+
+            document.getElementById('explanationCard').classList.remove('hidden');
+            document.getElementById('explanationCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateQuiz() {
+            const topic = document.getElementById('topic').value.trim().toLowerCase();
+            const difficulty = document.getElementById('difficulty').value;
+
+            if (!topic) {
+                alert('Please enter a topic!');
+                return;
+            }
+
+            const data = topicData[topic] || topicData.default;
+            currentQuiz = data.quiz;
+
+            const quizHTML = currentQuiz.map((item, index) => `
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <h3 class="font-bold text-lg text-gray-800 mb-4">Q${index + 1}. ${item.q}</h3>
+                    <div class="space-y-2">
+                        ${item.options.map((opt, optIndex) => `
+                            <label class="flex items-center p-3 bg-white rounded-lg border border-gray-200 hover:border-blue-400 cursor-pointer transition-all">
+                                <input type="radio" name="q${index}" value="${optIndex}" class="mr-3 w-5 h-5 text-blue-600">
+                                <span class="text-gray-700">${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('quizContent').innerHTML = quizHTML;
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('quizCard').classList.remove('hidden');
+            document.getElementById('quizCard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            let answered = 0;
+
+            currentQuiz.forEach((item, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selected) {
+                    answered++;
+                    if (parseInt(selected.value) === item.correct) {
+                        score++;
+                    }
+                }
+            });
+
+            if (answered < currentQuiz.length) {
+                alert('Please answer all questions!');
+                return;
+            }
+
+            const percentage = (score / currentQuiz.length) * 100;
+            const emoji = percentage >= 80 ? '🎉' : percentage >= 60 ? '👍' : '📚';
+
+            document.getElementById('results').innerHTML = `
+                <div class="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-400 rounded-lg p-6 text-center">
+                    <div class="text-6xl mb-4">${emoji}</div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-2">Your Score: ${score}/${currentQuiz.length}</h3>
+                    <p class="text-lg text-gray-600">${percentage}% - ${percentage >= 80 ? 'Excellent!' : percentage >= 60 ? 'Good job!' : 'Keep practicing!'}</p>
+                </div>
+            `;
+
+            document.getElementById('results').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

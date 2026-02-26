@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Recommender 🎬</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900 min-h-screen p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl shadow-2xl p-8 mb-6 text-white">
+            <h1 class="text-4xl font-bold mb-2 text-center">🎬 Movie Recommender</h1>
+            <p class="text-center text-purple-100">Find your next favorite movie or series</p>
+        </div>
+
+        <!-- Input Card -->
+        <div class="bg-gray-900 bg-opacity-80 backdrop-blur rounded-2xl shadow-2xl p-8 mb-6 border border-purple-500">
+            <div class="mb-6">
+                <label class="block text-gray-200 font-semibold mb-2">What's your mood?</label>
+                <select id="mood" class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <option value="happy">😊 Happy</option>
+                    <option value="sad">😢 Sad</option>
+                    <option value="thriller">😱 Thriller</option>
+                    <option value="romantic">💕 Romantic</option>
+                    <option value="action">💥 Action</option>
+                    <option value="comedy">😂 Comedy</option>
+                </select>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-200 font-semibold mb-2">Genre</label>
+                <select id="genre" class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <option value="all">All Genres</option>
+                    <option value="action">Action</option>
+                    <option value="comedy">Comedy</option>
+                    <option value="drama">Drama</option>
+                    <option value="scifi">Sci-Fi</option>
+                    <option value="horror">Horror</option>
+                    <option value="romance">Romance</option>
+                </select>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-gray-200 font-semibold mb-2">Platform (Optional)</label>
+                <select id="platform" class="w-full bg-gray-800 text-white border border-gray-700 rounded-lg px-4 py-3 focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <option value="all">All Platforms</option>
+                    <option value="netflix">Netflix</option>
+                    <option value="prime">Prime Video</option>
+                    <option value="disney">Disney+</option>
+                    <option value="hbo">HBO Max</option>
+                </select>
+            </div>
+
+            <button onclick="recommend()" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white py-4 rounded-lg font-bold text-lg shadow-lg transition-all transform hover:scale-105">
+                🎬 Get Recommendations
+            </button>
+        </div>
+
+        <!-- Results Card -->
+        <div id="resultsCard" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-white">Top Picks for You</h2>
+                <button onclick="recommend()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-lg font-semibold transition-all">
+                    🔄 Regenerate
+                </button>
+            </div>
+
+            <div id="movieList" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <script>
+        const movies = {
+            happy: [
+                { title: "The Grand Budapest Hotel", desc: "A whimsical comedy about a legendary concierge", platform: "Prime Video", genre: "comedy" },
+                { title: "La La Land", desc: "A romantic musical celebration of dreams", platform: "Netflix", genre: "romance" },
+                { title: "Paddington 2", desc: "Heartwarming adventures of a lovable bear", platform: "Prime Video", genre: "comedy" },
+                { title: "Sing Street", desc: "Feel-good musical about a boy starting a band", platform: "Netflix", genre: "drama" }
+            ],
+            sad: [
+                { title: "Eternal Sunshine", desc: "Beautiful meditation on love and loss", platform: "Prime Video", genre: "romance" },
+                { title: "Her", desc: "Profound exploration of loneliness and connection", platform: "Netflix", genre: "scifi" },
+                { title: "Manchester by the Sea", desc: "Emotional journey through grief", platform: "Prime Video", genre: "drama" },
+                { title: "The Fault in Our Stars", desc: "Touching love story about young cancer patients", platform: "Disney+", genre: "romance" }
+            ],
+            thriller: [
+                { title: "Inception", desc: "Mind-bending heist through dreams", platform: "Netflix", genre: "scifi" },
+                { title: "Gone Girl", desc: "Dark psychological thriller about a missing wife", platform: "Netflix", genre: "thriller" },
+                { title: "Shutter Island", desc: "Psychological mystery on a remote island", platform: "Prime Video", genre: "thriller" },
+                { title: "Prisoners", desc: "Intense thriller about kidnapped children", platform: "Netflix", genre: "thriller" }
+            ],
+            romantic: [
+                { title: "The Notebook", desc: "Timeless love story spanning decades", platform: "Netflix", genre: "romance" },
+                { title: "Pride and Prejudice", desc: "Classic romantic period drama", platform: "Prime Video", genre: "romance" },
+                { title: "Before Sunrise", desc: "Beautiful conversation between strangers in Vienna", platform: "HBO Max", genre: "romance" },
+                { title: "Crazy Rich Asians", desc: "Glamorous romantic comedy in Singapore", platform: "Netflix", genre: "comedy" }
+            ],
+            action: [
+                { title: "Mad Max: Fury Road", desc: "Non-stop post-apocalyptic action", platform: "HBO Max", genre: "action" },
+                { title: "John Wick", desc: "Stylish revenge thriller", platform: "Prime Video", genre: "action" },
+                { title: "Mission Impossible", desc: "High-octane spy thriller", platform: "Prime Video", genre: "action" },
+                { title: "The Dark Knight", desc: "Epic superhero action drama", platform: "HBO Max", genre: "action" }
+            ],
+            comedy: [
+                { title: "Superbad", desc: "Hilarious teen comedy about friendship", platform: "Netflix", genre: "comedy" },
+                { title: "The Hangover", desc: "Wild bachelor party gone wrong", platform: "HBO Max", genre: "comedy" },
+                { title: "Crazy Stupid Love", desc: "Smart romantic comedy ensemble", platform: "Netflix", genre: "comedy" },
+                { title: "21 Jump Street", desc: "Action-packed buddy cop comedy", platform: "Prime Video", genre: "comedy" }
+            ]
+        };
+
+        function recommend() {
+            const mood = document.getElementById('mood').value;
+            const genre = document.getElementById('genre').value;
+            const platform = document.getElementById('platform').value;
+
+            let recommendations = movies[mood];
+
+            // Filter by genre if specified
+            if (genre !== 'all') {
+                recommendations = recommendations.filter(m => m.genre === genre);
+            }
+
+            // Filter by platform if specified
+            if (platform !== 'all') {
+                recommendations = recommendations.filter(m => m.platform.toLowerCase().includes(platform));
+            }
+
+            // Shuffle and take top 5
+            recommendations = recommendations.sort(() => 0.5 - Math.random()).slice(0, 5);
+
+            if (recommendations.length === 0) {
+                recommendations = movies[mood].slice(0, 3);
+            }
+
+            const moviesHTML = recommendations.map((movie, index) => `
+                <div class="bg-gray-900 bg-opacity-80 backdrop-blur rounded-xl shadow-xl p-6 border border-purple-500 hover:border-pink-500 transition-all transform hover:scale-105">
+                    <div class="flex items-start gap-4">
+                        <div class="flex-shrink-0 w-12 h-12 bg-gradient-to-br from-purple-600 to-pink-600 rounded-lg flex items-center justify-center text-2xl font-bold text-white">
+                            ${index + 1}
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-white mb-2">${movie.title}</h3>
+                            <p class="text-gray-300 mb-3">${movie.desc}</p>
+                            <div class="flex gap-2">
+                                <span class="px-3 py-1 bg-purple-600 bg-opacity-50 rounded-full text-xs text-purple-200 font-semibold">
+                                    ${movie.genre.toUpperCase()}
+                                </span>
+                                <span class="px-3 py-1 bg-pink-600 bg-opacity-50 rounded-full text-xs text-pink-200 font-semibold">
+                                    ${movie.platform}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('movieList').innerHTML = moviesHTML;
+            document.getElementById('resultsCard').classList.remove('hidden');
+            document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
